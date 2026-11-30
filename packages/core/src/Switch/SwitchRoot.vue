@@ -2,7 +2,7 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { PrimitiveProps } from '@/Primitive'
 import type { FormFieldProps } from '@/shared/types'
-import { createContext, useFormControl, useForwardExpose, useForwardScopeId } from '@/shared'
+import { createRekaContext, disabledAttr, useFormControl, useForwardExpose, useForwardScopeId } from '@/shared'
 
 export interface SwitchRootProps<TrueValue = boolean, FalseValue = TrueValue> extends PrimitiveProps, FormFieldProps {
   /** The state of the switch when it is initially rendered. Use when you do not need to control its state. */
@@ -36,13 +36,14 @@ export interface SwitchRootContext {
 }
 
 export const [injectSwitchRootContext, provideSwitchRootContext]
-  = createContext<SwitchRootContext>('SwitchRoot')
+  = createRekaContext<SwitchRootContext>('SwitchRoot')
 </script>
 
 <script setup lang="ts" generic="TrueValue = true, FalseValue = false">
 import { useVModel } from '@vueuse/core'
 import { computed, toRefs } from 'vue'
 import { Primitive } from '@/Primitive'
+import { useAgentRegistration } from '@/shared/useAgentRegistration'
 import { VisuallyHiddenInput } from '@/VisuallyHidden'
 
 defineOptions({
@@ -90,11 +91,12 @@ const isFormControl = useFormControl(currentElement)
 const scopeIdAttrs = useForwardScopeId()
 const ariaLabel = computed(() => props.id && currentElement.value ? (document.querySelector(`[for="${props.id}"]`) as HTMLLabelElement)?.innerText : undefined)
 
-provideSwitchRootContext({
+const agentContext = provideSwitchRootContext({
   checked,
   toggleCheck,
   disabled,
 })
+useAgentRegistration('switch', agentContext, props, currentElement)
 </script>
 
 <template>
@@ -111,7 +113,7 @@ provideSwitchRootContext({
     :data-disabled="disabled ? '' : undefined"
     :as-child="asChild"
     :as="as"
-    :disabled="disabled"
+    :disabled="disabledAttr(disabled, props.as, props.asChild)"
     v-bind="{ ...scopeIdAttrs, ...$attrs }"
     @click="toggleCheck"
     @keydown.enter.prevent="toggleCheck"

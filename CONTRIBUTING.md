@@ -73,6 +73,7 @@ All commands run from the repo root.
 | Docs dev | `pnpm --filter reka-ui build && pnpm docs:install && pnpm docs:dev` |
 | Docs API regen | `pnpm docs:gen` (regenerates `docs/content/meta/*.md`) |
 | Bundle size | `pnpm --filter reka-ui size` |
+| Published package (exports, types, Node load) | `pnpm build && pnpm package:check` |
 
 > - `pnpm test` is **watch mode**. For a one-shot run (CI-style) use
 >   `pnpm --filter reka-ui exec vitest run`.
@@ -123,7 +124,10 @@ complete example to read alongside this section.
   default action of a key press, and layout or positioning. Drive them with
   `userEvent` from `vitest/browser`, which sends trusted events. Run
   `pnpm test:browser`; the first time, install the browser with
-  `pnpm --filter reka-ui exec playwright install chromium`.
+  `pnpm --filter reka-ui exec playwright install chromium`. Pick other engines
+  with `BROWSER_ENGINES`, for example `BROWSER_ENGINES=firefox,webkit pnpm test:browser src/Carousel`
+  after `pnpm --filter reka-ui exec playwright install firefox webkit`. CI runs the
+  whole suite in Chromium and the Carousel tests in Firefox and WebKit too.
 
 ## Documentation
 
